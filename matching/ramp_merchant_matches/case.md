@@ -66,7 +66,14 @@ These have very different constraints, so I don't want to design one and acciden
 
 You:
 
-"Good. One more assumption on **non-functional requirements** so I size things correctly: for the auto-matcher I'll target the match completing well within the authorization window — the relevant number is that card networks expect an auth decision in low single-digit seconds, but our *matching* doesn't have to block authorization. I'll come back to that distinction because it changes the latency budget a lot.
+~~"Good. One more assumption on **non-functional requirements** so I size things correctly: for the auto-matcher I'll target the match completing well within the authorization window — the relevant number is that card networks expect an auth decision in low single-digit seconds, but our *matching* doesn't have to block authorization. I'll come back to that distinction because it changes the latency budget a lot.~~
+
+"Quick assumption about timing, and there are really two ways to design this.
+**Option A** is asynchronous: the merchant match does not need to finish while the swipe is being authorized. We approve or decline the charge first — that only needs the spend limit and a fraud check, not the clean merchant — and then we run the match right after, off the critical path. That gives the matcher a relaxed budget, seconds instead of milliseconds, which lets me use a heavier, more accurate model.
+
+**Option B** is synchronous: matching has to finish inside the authorization window, so I'd be targeting well within the ~1–3 second deadline. That's more constrained and forces a lighter, cheaper model.
+
+I'll go with Option A, async, because the merchant match isn't actually an input to the approve/decline decision, so there's no reason to pay for it on the hot path. The one caveat is category-based policy rules — if a company wants to block an out-of-category charge at swipe time, I'd use a cheap provisional category during auth and reconcile with the accurate match afterward. I'll come back to this, because moving matching off the auth path is the main lever on my whole latency budget."
 
 For **success metrics**, the business metric is *out-of-policy false flags* and *support tickets*, and the ML proxy is *match precision*. I'll assume we'd rather abstain than mismatch — i.e. leaving a transaction 'unmatched / low-confidence' is cheaper than confidently wrong. Sound right?"
 

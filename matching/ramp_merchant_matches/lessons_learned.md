@@ -1,0 +1,1 @@
+1. Plan a burst (give a definiton of a burst is like a pick load). so noramlly 100 tr/sec but if we have 10x burst it gets 1000 tr/sec
