@@ -121,7 +121,11 @@ You:
 
 - **Strong positive labels:** the user repair reports. When a user corrects a match, that's a gold (transaction → correct merchant) pair. Low volume, very high quality.
 - **Weak positive labels:** *the absence of a follow-up correction*. If a transaction was auto-matched and nobody complained, it's *probably* right — like how people only leave a Yelp review when something's wrong. Noisy but enormous volume.
-- **Implicit grouping:** transactions that share a merchant in our existing DB give us same-merchant clusters to learn embeddings from.
+
+~~- **Implicit grouping:** transactions that share a merchant in our existing DB give us same-merchant clusters to learn embeddings from.~~ - **Existing mappings:** the DB already has transactions mapped to merchants.
+  Merchant embeddings are built from the acceptor strings of those mapped
+  transactions (doc, "Pulling Related Merchants"). This gives a representation
+  of how each merchant actually appears in transaction data.
 
 So I don't need a labeling budget; I need a pipeline that harvests these signals. I'd be explicit that the weak label is biased — silence can also mean the user never noticed — so I wouldn't treat it as ground truth, only as a training signal and a monitoring metric.
 
