@@ -122,14 +122,12 @@ You:
 - **Strong positive labels:** the user repair reports. When a user corrects a match, that's a gold (transaction → correct merchant) pair. Low volume, very high quality.
 - **Weak positive labels:** *the absence of a follow-up correction*. If a transaction was auto-matched and nobody complained, it's *probably* right — like how people only leave a Yelp review when something's wrong. Noisy but enormous volume.
 
-~~- **Implicit grouping:** transactions that share a merchant in our existing DB give us same-merchant clusters to learn embeddings from.~~ - **Existing mappings:** the DB already has transactions mapped to merchants.
-  Merchant embeddings are built from the acceptor strings of those mapped
-  transactions (doc, "Pulling Related Merchants"). This gives a representation
-  of how each merchant actually appears in transaction data.
+~~- **Implicit grouping:** transactions that share a merchant in our existing DB give us same-merchant clusters to learn embeddings from.~~ - **Existing mappings:** every past transaction is already assigned to a merchant. To build a merchant's embedding, we embed the acceptor strings of its past transactions and pool them into one vector. That vector captures how the merchant *actually shows up* in transaction data (its real, messy strings), not its clean official name — which is exactly what we need, since incoming
+transactions are also messy strings.
 
 So I don't need a labeling budget; I need a pipeline that harvests these signals. I'd be explicit that the weak label is biased — silence can also mean the user never noticed — so I wouldn't treat it as ground truth, only as a training signal and a monitoring metric.
 
-**Features / representation.** The core representation is a **text embedding of the acceptor string**, because exact string matching fails — `PTI*BRYANTPARKWV` won't equal `BRYANT PARK 234323`. I embed transactions from their acceptor strings, and I embed *merchants* from the acceptor strings of transactions already mapped to them. That's a subtle but important point: the merchant's embedding is the centroid of 'how this merchant shows up in the wild,' not its clean name.
+**Features / representation.** The core representation is a **text embedding of the acceptor string** (that junk merchant text), because exact string matching fails — `PTI*BRYANTPARKWV` won't equal `BRYANT PARK 234323`. I embed transactions from their acceptor strings, and I embed *merchants* from the acceptor strings of transactions already mapped to them. That's a subtle but important point: the merchant's embedding is the centroid of 'how this merchant shows up in the wild,' not its clean name.
 
 Alongside the embedding I'd use:
 
